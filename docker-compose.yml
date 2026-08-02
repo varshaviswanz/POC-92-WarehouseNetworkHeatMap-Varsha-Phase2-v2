@@ -1,0 +1,36 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: poc92_backend
+    ports:
+      - "8002:8000"
+    environment:
+      - BACKEND_CORS_ORIGINS=http://localhost:3002
+    restart: unless-stopped
+    networks:
+      - poc92_network
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    container_name: poc92_frontend
+    ports:
+      - "3002:3000"
+    environment:
+      - BACKEND_INTERNAL_URL=http://backend:8000
+      - NEXT_PUBLIC_API_BASE_URL=""
+    depends_on:
+      - backend
+    restart: unless-stopped
+    networks:
+      - poc92_network
+
+networks:
+  poc92_network:
+    name: poc92_network
+    driver: bridge
